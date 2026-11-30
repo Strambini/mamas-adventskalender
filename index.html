@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mamas Kalender">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mamas Adventskalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm occasion, a gift from a grown child to their mother: tender, a little playful, very readable
+   IDEA a printed card advent calendar with 24 paper doors in mixed Christmas colours
+   PICTURE the door grid itself; doors swing open on a hinge and stay open, today's door glows
+   COLOUR berry-red ground, paper/fir/gold/rose doors, gold accent; deep fir band for the golden rules
+   TYPE DM Serif Display numbers and titles + Nunito Sans at 18px for easy reading
+   LAYOUT title and progress across the top, grid 6 wide on laptop, 4 at 720px, 3 on phones; rules band below */
+:root{color-scheme:light;--bg:#7a1426;--bg2:#5f0f1d;--paper:#fbf4ea;--ink:#2a1216;--fir:#1d4f37;--gold:#e6b450;--rose:#f3cdc7;--snow:#fff6ee}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--snow);font:18px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{padding-top:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-top,0px) + 12px))}
+footer.band{padding-bottom:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-bottom,0px) + 16px))}
+.wrap{max-width:1180px;margin:0 auto}
+header{padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font:400 clamp(34px,5.4vw,56px)/1.05 "DM Serif Display",Georgia,serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{margin:10px 0 0;font-size:19px;max-width:38em;color:#ffe6dc}
+.prog{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:999px;padding:10px 18px 10px 10px}
+.ring{width:52px;height:52px;flex:none}
+.prog b{font:400 24px/1 "DM Serif Display",Georgia,serif;display:block}
+.prog span{font-size:15px;color:#ffd9cf}
+.note{margin:18px 0 0;background:var(--gold);color:var(--ink);border-radius:12px;padding:10px 16px;font-weight:600;display:none}
+.note.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}body{font-size:17px}}
+.door{position:relative;aspect-ratio:1/1.08;border:0;padding:0;background:var(--bg2);border-radius:10px;cursor:pointer;perspective:700px;font:inherit;color:inherit}
+.door:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.inside{position:absolute;inset:0;border-radius:10px;background:#4a0b16;display:grid;place-items:center;align-content:center;gap:4px;padding:8px;text-align:center;box-shadow:inset 0 4px 14px rgba(0,0,0,.45)}
+.inside svg{width:40%;height:auto}
+.inside small{font-size:14px;line-height:1.25;color:#ffe3d9;font-weight:600}
+.flap{position:absolute;inset:0;border-radius:10px;transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.2,1);display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;box-shadow:0 2px 0 rgba(0,0,0,.18);backface-visibility:hidden}
+.flap::after{content:"";position:absolute;right:10px;top:50%;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.35}
+.c0 .flap{background:var(--paper);color:var(--bg)}
+.c1 .flap{background:var(--fir);color:var(--snow)}
+.c2 .flap{background:var(--gold);color:var(--ink)}
+.c3 .flap{background:var(--rose);color:var(--bg)}
+.num{font:400 clamp(34px,5vw,54px)/1 "DM Serif Display",Georgia,serif}
+.tag{font-size:13px;font-weight:800;align-self:flex-start;background:var(--bg);color:var(--snow);border-radius:999px;padding:2px 9px;visibility:hidden}
+.today .tag{visibility:visible}
+.today{box-shadow:0 0 0 4px var(--gold),0 0 26px rgba(230,180,80,.55)}
+.open .flap{transform:rotateY(-104deg)}
+.locked{cursor:default}
+.locked .flap{filter:saturate(.85)}
+.wiggle{animation:wig .45s}
+@keyframes wig{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.trees{display:block;width:100%;height:70px;margin-top:clamp(24px,4vw,48px)}
+.rules{background:var(--fir);color:var(--snow)}
+.rules h2{font:400 clamp(30px,4vw,44px)/1.1 "DM Serif Display",Georgia,serif;margin:0 0 6px}
+.rules .lead{margin:0 0 22px;color:#d8eadf;max-width:40em}
+.rl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.rl li{background:#163f2c;border-radius:12px;padding:16px 18px 16px 64px;position:relative;font-weight:600}
+.rl li::before{counter-increment:r;content:counter(r);position:absolute;left:16px;top:12px;width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:400 22px/1 "DM Serif Display",Georgia,serif}
+.rl{counter-reset:r}
+.help{margin:22px 0 0;color:#d8eadf}
+.help a{color:var(--gold)}
+footer{background:var(--fir);color:#bcd6c6;font-size:15px;padding-top:0}
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100svh - 32px);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(40,4,12,.72)}
+.dh{background:var(--bg);color:var(--snow);padding:20px 24px 18px;display:flex;gap:16px;align-items:center}
+.dh .big{font:400 54px/1 "DM Serif Display",Georgia,serif;flex:none}
+.dh small{display:block;font-size:15px;color:#ffd9cf;font-weight:600}
+.dh h2{font:400 clamp(24px,4vw,32px)/1.1 "DM Serif Display",Georgia,serif;margin:2px 0 0;text-wrap:balance}
+.db{padding:20px 24px 8px}
+.db p{margin:0 0 14px}
+.db ul{margin:0 0 14px;padding-left:1.2em}
+.db li{margin-bottom:4px}
+.ex{background:#f1e6d6;border-radius:10px;padding:12px 14px;font-style:italic;margin:0 0 14px}
+.task{background:#e7f0ea;border-left:6px solid var(--fir);border-radius:8px;padding:14px 16px;margin:6px 0 10px}
+.task b{display:block;color:var(--fir);margin-bottom:4px}
+.chk{display:flex;align-items:center;gap:12px;margin:14px 0 4px;font-weight:700;cursor:pointer;min-height:44px}
+.chk input{width:26px;height:26px;accent-color:var(--fir);flex:none}
+.df{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:12px 24px 22px}
+.btn{font:700 17px/1 "Nunito Sans",sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--bg);background:transparent;color:var(--bg);cursor:pointer}
+.btn.main{background:var(--bg);color:var(--snow)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.nav{display:flex;gap:10px}
+@media(prefers-reduced-motion:reduce){.flap{transition:none}.wiggle{animation:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Mamas Adventskalender</h1>
+        <p class="sub">24 kleine Schritte ins Online-Dating. Jeden Tag ein Türchen, ein Tipp und eine kleine Aufgabe, ganz ohne Druck.</p>
+      </div>
+      <div class="prog" aria-live="polite">
+        <svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="21" fill="none" stroke="#7a1426" stroke-width="7"/><circle id="arc" cx="26" cy="26" r="21" fill="none" stroke="#e6b450" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 132" transform="rotate(-90 26 26)"/></svg>
+        <div><b id="pn">0 von 24</b><span>Aufgaben erledigt</span></div>
+      </div>
+    </div>
+    <p class="note" id="note">Vorschau: Alle Türchen lassen sich öffnen. Ohne #vorschau am Ende der Adresse öffnet sich jedes Türchen erst an seinem Tag.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:8px;padding-bottom:0">
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+  <svg class="trees" viewBox="0 0 1200 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><path id="t" d="M0 70 L30 8 L60 70 Z"/></defs>
+    <g id="forest" fill="#1d4f37"></g>
+  </svg>
+</main>
+
+<section class="rules band">
+  <div class="wrap">
+    <h2>Die goldenen Regeln für den Kühlschrank</h2>
+    <p class="lead">Die gelten immer, egal wie nett jemand schreibt.</p>
+    <ol class="rl">
+      <li>Ich schicke niemandem Geld, Gutscheinkarten oder Kryptowährung, den ich nicht persönlich kenne. Egal wie traurig die Geschichte ist.</li>
+      <li>Meine Adresse, Kontodaten und Ausweisfotos bleiben bei mir.</li>
+      <li>Vor dem ersten Treffen gibt es einen Videoanruf. Wer sich nie zeigen will, ist raus.</li>
+      <li>Das erste Treffen ist tagsüber und an einem belebten Ort, und jemand weiß Bescheid.</li>
+      <li>Wenn sich etwas komisch anfühlt, darf ich jederzeit gehen, blockieren oder melden.</li>
+      <li>Ich lasse mir Zeit. Wer drängelt, hat es nicht verdient.</li>
+    </ol>
+    <p class="help">Bei Verdacht auf Betrug: Profil beim Anbieter melden und die Polizei einschalten (Notruf 110 oder die Onlinewache deines Bundeslandes). Gute Infos gibt es auf <a href="https://www.polizei-beratung.de">polizei-beratung.de</a>.</p>
+  </div>
+</section>
+<footer class="band">
+  <div class="wrap">Mit ganz viel Liebe gemacht. Frohe Adventszeit, Mama!</div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><div class="big" id="dn"></div><div><small id="dd"></small><h2 id="dt"></h2></div></div>
+  <div class="db" id="dbody"></div>
+  <div class="df">
+    <div class="nav"><button class="btn" id="prev">Zurück</button><button class="btn" id="next">Weiter</button></div>
+    <button class="btn main" id="close">Schließen</button>
+  </div>
+</dialog>
+
+<script>
+{
+const DAYS=[
+{t:"Los geht’s!",x:"<p>Liebe Mama, in den nächsten 24 Tagen gehen wir zusammen einen kleinen Weg: vom ersten Gedanken bis zum ersten Kaffee-Date. Kein Muss, kein Druck. Jeden Tag ein kleiner Schritt, und du entscheidest, wie weit du gehst.</p><p>Online-Dating ab 60 ist völlig normal. Es gibt sogar Seiten nur für Menschen in deinem Alter.</p>",a:"Schreib drei Dinge auf, die dich glücklich machen. Die Liste brauchen wir später fürs Profil."},
+{t:"Was wünsche ich mir?",x:"<p>Eine feste Beziehung? Jemanden für Konzerte und Reisen? Einen Wanderpartner, einen Brieffreund oder einfach nette Gespräche? Alles ist erlaubt, und es darf sich unterwegs auch ändern.</p><p>Wer weiß, was er sucht, findet leichter die passende Seite und die passenden Menschen.</p>",a:"Vervollständige den Satz: „Ich würde gern jemanden kennenlernen, mit dem ich …“"},
+{t:"Was du mitbringst",x:"<p>Lebenserfahrung, Humor, eine Familie, auf die du stolz sein kannst, Geschichten, die niemand sonst erzählen kann. Viele Menschen übersehen ihre eigenen Stärken. Andere sehen sie oft viel klarer.</p>",a:"Frag eine gute Freundin: „Was magst du an mir am meisten?“ Und schreib dir die Antwort auf."},
+{t:"Wo sucht man eigentlich?",x:"<p>Es gibt grob drei Arten von Seiten:</p><ul><li><b>Partnervermittlungen</b> wie Parship oder ElitePartner: Persönlichkeitstest, Vorschläge, eher ernsthaft, kosten aber Geld.</li><li><b>Seiten für Menschen ab 50 oder 60</b> wie 50plus-Treff, 60plusTreff oder Silbersingles: Hier ist man unter Gleichaltrigen.</li><li><b>Kostenlose Apps und Singlebörsen</b>: viel Auswahl, aber auch mehr Unverbindliches.</li></ul><p>Testberichte (zum Beispiel von Stiftung Warentest) helfen bei der Auswahl.</p>",a:"Schau dir zwei Anbieter in Ruhe an. Nur gucken, noch nicht anmelden!"},
+{t:"Das Kleingedruckte",x:"<p>Oft ist die Anmeldung kostenlos, aber Nachrichten schreiben geht nur mit Abo. Achte auf die Laufzeit (3, 6 oder 12 Monate), den echten Monatspreis und darauf, ob sich das Abo automatisch verlängert.</p><p>Gut zu wissen: In Deutschland muss es auf der Seite einen Kündigungsbutton geben, und nach einem Online-Abschluss hast du in der Regel 14 Tage Widerrufsrecht.</p>",a:"Notier bei deinem Lieblingsanbieter: Was kostet es wirklich pro Monat, und wie kündigt man?"},
+{t:"Nikolaus-Fotoshooting",x:"<p>Das Foto ist das Erste, was jemand von dir sieht. So wird es gut:</p><ul><li>Tageslicht, am besten draußen</li><li>ein echtes Lächeln, gern mit Lachfältchen</li><li>aktuell, also nicht von vor zehn Jahren</li><li>ohne Sonnenbrille und allein auf dem Bild</li><li>ein Porträt, ein Ganzkörperbild und eins bei deinem Hobby</li></ul>",a:"Verabrede dich mit mir (oder einer Freundin) zu einem Spaziergang mit Kamera. Wir machen ganz viele Bilder."},
+{t:"Die Fotoauswahl",x:"<p>Drei bis fünf Bilder reichen völlig. Lieber keine Gruppenfotos, auf denen man rätseln muss, wer du bist, und keine Fotos, aus denen jemand herausgeschnitten wurde.</p><p>Fotos von Enkeln und anderen Kindern gehören nicht ins Profil. Die bleiben privat.</p>",a:"Such deine drei Lieblingsbilder aus. Frag mich ruhig nach meiner Meinung."},
+{t:"Privat bleibt privat",x:"<p>Im Profil stehen kein Nachname, keine Adresse, keine Telefonnummer und kein Arbeitgeber. Ein Spitzname oder dein Vorname reichen.</p><p>Praktisch ist eine eigene E-Mail-Adresse nur fürs Dating. So bleibt dein normales Postfach ruhig.</p>",a:"Leg dir eine neue E-Mail-Adresse an, zum Beispiel bei GMX oder web.de. Ich helfe dir gern dabei."},
+{t:"Zeigen statt behaupten",x:"<p>„Ich bin humorvoll und reise gern“ steht in tausend Profilen. Besser sind kleine, echte Details:</p><p class='ex'>„Ich lache am liebsten über mich selbst und war letzten Herbst zum ersten Mal in Lissabon. Nächstes Ziel: Wien, mit Kaffeehaus-Pflicht.“</p>",a:"Schreib zwei, drei Sätze über dich. Deine Liste vom 1. Dezember hilft."},
+{t:"Gesprächsstoff",x:"<p>Ein gutes Profil gibt dem anderen etwas, worauf er antworten kann. Statt „Ich lese gern“ lieber: „Gerade lese ich einen Krimi aus Island und komme nachts nicht davon los.“</p><p>Solche Sätze laden dazu ein, nachzufragen.</p>",a:"Schreib ein Thema auf, über das du stundenlang reden könntest."},
+{t:"Wünsche freundlich sagen",x:"<p>Es ist gut zu wissen, was man nicht möchte. Im Profil wirkt es aber viel sympathischer, wenn man es positiv sagt:</p><p class='ex'>„Ich wünsche mir jemanden, der neugierig bleibt“ statt „Keine Langweiler!“</p>",a:"Formulier einen Wunsch positiv, den du sonst als „bitte nicht“ geschrieben hättest."},
+{t:"Heute ist Profiltag!",x:"<p>Jetzt hast du alles beisammen: Fotos, Text, eine eigene E-Mail-Adresse. Heute meldest du dich an.</p><p>Fang ruhig mit der kostenlosen Version an. Ein Abo kannst du immer noch abschließen, wenn dir die Seite gefällt.</p>",a:"Profil anlegen, Fotos hochladen, Text einfügen. Und dann: Tee kochen und stolz sein."},
+{t:"Erst mal stöbern",x:"<p>Du musst nicht sofort jemandem schreiben. Schau dich um, wer so unterwegs ist. Du musst auch nicht auf jede Nachricht antworten. Höflich ist schön, Pflicht ist es nicht.</p>",a:"Schau dir zehn Profile an und überleg dir: Was spricht mich an, was eher nicht?"},
+{t:"Die erste Nachricht",x:"<p>„Hallo, wie geht’s?“ bekommt jeder. Besser: etwas aus dem Profil aufgreifen und eine offene Frage stellen.</p><p class='ex'>„Sie sind auch den Jakobsweg gelaufen? Welche Etappe hat Ihnen am besten gefallen?“</p><p>Ob „Sie“ oder „du“: Beides ist in Ordnung. Richte dich einfach nach deinem Gegenüber.</p>",a:"Schick heute eine Nachricht oder antworte auf eine."},
+{t:"Achtung, Liebesbetrug",x:"<p>Leider gibt es Betrüger, die gezielt Menschen ab 60 anschreiben. Typische Warnzeichen:</p><ul><li>große Liebesschwüre schon nach wenigen Tagen</li><li>angeblich im Ausland: Soldat, Ingenieur auf einer Ölplattform, Arzt bei einer Hilfsorganisation</li><li>will ganz schnell weg von der Plattform, zu WhatsApp oder E-Mail</li><li>ein Videoanruf klappt nie</li><li>plötzlich eine Notlage: Zoll, Krankenhaus, Erbschaft, und dafür braucht er Geld</li></ul><p>Das hat nichts mit Dummheit zu tun. Diese Leute sind Profis.</p>",a:"Schreib die goldenen Regeln (ganz unten auf dieser Seite) ab und häng sie an den Kühlschrank."},
+{t:"Ist der echt?",x:"<p>Mit der Bildersuche kannst du prüfen, ob ein Profilfoto woanders auftaucht. Auf dem Handy geht das mit Google Lens: Foto antippen und gedrückt halten, dann „Mit Google suchen“.</p><p>Taucht das Bild unter anderem Namen auf, etwa als Model oder Schauspieler: Finger weg und melden.</p>",a:"Probier die Bildersuche einmal mit irgendeinem Foto aus. Gern mit mir am Telefon."},
+{t:"Absagen gehört dazu",x:"<p>Manche antworten nicht oder verschwinden plötzlich. Das nennt man „Ghosting“, und es hat fast nie etwas mit dir zu tun.</p><p>Du darfst auch selbst freundlich absagen:</p><p class='ex'>„Vielen Dank für Ihre nette Nachricht. Ich habe aber das Gefühl, dass wir nicht so gut zusammenpassen. Ich wünsche Ihnen alles Gute!“</p>",a:"Speicher diese Vorlage in den Notizen auf deinem Handy, dann hast du sie immer parat."},
+{t:"Erst telefonieren",x:"<p>Bevor ihr euch trefft, lohnt sich ein Telefonat oder besser noch ein Videoanruf. Man merkt schnell, ob die Chemie stimmt, und man sieht, dass der andere wirklich der ist, der er vorgibt zu sein.</p>",a:"Üb einen Videoanruf mit mir. Dann ist die Technik beim echten Anruf kein Thema mehr."},
+{t:"Das erste Date planen",x:"<p>Für das erste Treffen eignet sich:</p><ul><li>tagsüber und an einem belebten Ort: Café, Museum, ein beliebter Park</li><li>ein bis zwei Stunden, nicht gleich ein ganzer Tag</li><li>selbst hinfahren und selbst nach Hause fahren</li></ul><p>So kannst du jederzeit gehen, wenn du möchtest.</p>",a:"Schreib drei Orte in deiner Stadt auf, an denen du dich wohlfühlst."},
+{t:"Sicher unterwegs",x:"<p>Sag einer Vertrauensperson, wo und mit wem du dich triffst. Verabredet eine Uhrzeit für eine kurze Nachricht wie „Alles gut“.</p><p>Deine Adresse muss beim ersten Treffen niemand wissen, und dein Getränk behältst du im Blick.</p>",a:"Bestimme deine Date-Patin oder deinen Date-Paten. Wer bekommt die „Alles gut“-Nachricht?"},
+{t:"Lampenfieber",x:"<p>Aufregung ist ganz normal, und dein Gegenüber ist mindestens genauso nervös. Zieh an, worin du dich wohlfühlst.</p><p>Ein paar Fragen, mit denen Gespräche leicht werden:</p><ul><li>Was war Ihre schönste Reise?</li><li>Was haben Sie zuletzt zum ersten Mal gemacht?</li><li>Wie sieht für Sie ein perfekter Sonntag aus?</li></ul>",a:"Leg dein Lieblingsoutfit für ein Date raus. Probeanziehen ist erlaubt!"},
+{t:"Nach dem Date",x:"<p>Frag dich: Habe ich mich wohlgefühlt? Haben wir gelacht? Möchte ich ihn wiedersehen?</p><p>Nicht jedes Treffen muss funken. Ein netter Nachmittag ist auch ein Gewinn. Und wenn es gepasst hat: Eine kurze Nachricht am selben Abend freut jeden.</p>",a:"Denk dir einen netten Satz für nach dem Date aus."},
+{t:"Pausen sind erlaubt",x:"<p>Online-Dating kann anstrengend sein. Das ist kein Zeichen, dass es nicht klappt. Feste Zeiten helfen: zum Beispiel zwanzig Minuten am Abend statt den ganzen Tag aufs Handy zu schauen.</p><p>Du bestimmst das Tempo. Immer.</p>",a:"Leg fest, wann du in Zukunft in die App schaust. Zum Beispiel jeden Abend nach den Nachrichten."},
+{t:"Frohe Weihnachten, Mama!",x:"<p>Du hast in 24 Tagen etwas Mutiges gemacht. Egal ob du morgen jemanden kennenlernst oder erst im Sommer: Wer dich kennenlernen darf, hat großes Glück.</p><p>Ich bin stolz auf dich. Und ich bin da, wenn du Hilfe brauchst, einen Rat möchtest oder einfach erzählen willst.</p>",a:"Dein Geschenk: ein Gutschein für einen gemeinsamen Nachmittag mit Kaffee und Plätzchen, an dem wir dein Profil zusammen durchgehen."}
+];
+const ORDER=[7,15,2,21,11,4,18,1,23,9,13,6,20,3,16,10,24,8,14,19,5,12,22,17];
+const COL=[0,1,2,3,1,0,3,2,0,2,1,3,2,3,0,1,3,0,2,1,0,1,3,2];
+const KEY="mama-advent-v1";
+const preview=()=>location.hash==="#vorschau";
+let st={opened:[],done:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.opened))st={opened:s.opened,done:s.done||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const now=new Date();
+const isOpenable=n=>{if(preview())return true;const m=now.getMonth();if(m===11)return now.getDate()>=n;if(m===10)return false;return true};
+const isToday=n=>now.getMonth()===11&&now.getDate()===n;
+const star='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.9 10.6 11.6 1.3-8.6 7.9 2.4 11.4L20 28.4 9.7 34.2l2.4-11.4-8.6-7.9 11.6-1.3z" fill="#e6b450"/><path d="M20 3l4.9 10.6 11.6 1.3-8.6 7.9L20 20z" fill="#f4d58c"/></svg>';
+const grid=document.getElementById("grid");
+const render=()=>{
+  grid.innerHTML=ORDER.map((n,i)=>{
+    const o=st.opened.includes(n),ok=isOpenable(n),d=st.done.includes(n);
+    const cls=["door","c"+COL[i],o?"open":"",ok?"":"locked",isToday(n)?"today":""].join(" ");
+    const lab=n+". Dezember"+(o?", geöffnet: "+DAYS[n-1].t:ok?", jetzt öffnen":", noch verschlossen");
+    return `<button class="${cls}" data-n="${n}" aria-label="${lab}"><span class="inside">${star}<small>${d?"Erledigt":DAYS[n-1].t}</small></span><span class="flap"><span class="tag">Heute</span><span class="num">${n}</span></span></button>`;
+  }).join("");
+  const c=st.done.length;
+  document.getElementById("pn").textContent=c+" von 24";
+  document.getElementById("arc").setAttribute("stroke-dasharray",(132*c/24).toFixed(1)+" 132");
+  document.getElementById("note").classList.toggle("on",preview());
+};
+const dlg=document.getElementById("dlg");
+let cur=0;
+const openable=()=>Array.from({length:24},(_,i)=>i+1).filter(isOpenable);
+const show=n=>{
+  cur=n;
+  document.getElementById("dn").textContent=n;
+  document.getElementById("dd").textContent=n+". Dezember";
+  const body=document.getElementById("dbody");
+  const pv=document.getElementById("prev"),nx=document.getElementById("next");
+  if(!isOpenable(n)){
+    document.getElementById("dt").textContent="Noch ein bisschen Geduld";
+    body.innerHTML=`<p>Dieses Türchen darf erst am <b>${n}. Dezember</b> geöffnet werden. Vorfreude ist ja bekanntlich die schönste Freude.</p>`;
+    pv.hidden=nx.hidden=true;
+  }else{
+    const d=DAYS[n-1];
+    document.getElementById("dt").textContent=d.t;
+    body.innerHTML=d.x+`<div class="task"><b>Deine Aufgabe heute</b>${d.a}</div><label class="chk"><input type="checkbox" id="done" ${st.done.includes(n)?"checked":""}> Erledigt</label>`;
+    document.getElementById("done").addEventListener("change",e=>{
+      st.done=st.done.filter(x=>x!==n);if(e.target.checked)st.done.push(n);save();render();
+    });
+    const list=openable(),i=list.indexOf(n);
+    pv.hidden=nx.hidden=false;pv.disabled=i<=0;nx.disabled=i>=list.length-1;
+    if(!st.opened.includes(n)){st.opened.push(n);save()}
+  }
+  if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
+  body.scrollTop=0;dlg.scrollTop=0;
+};
+grid.addEventListener("click",e=>{
+  const b=e.target.closest(".door");if(!b)return;
+  const n=+b.dataset.n;
+  if(!isOpenable(n)){b.classList.remove("wiggle");void b.offsetWidth;b.classList.add("wiggle");show(n);return}
+  const first=!st.opened.includes(n);
+  b.classList.add("open");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(()=>{show(n);render()},first&&!reduce?650:0);
+});
+document.getElementById("close").addEventListener("click",()=>dlg.close?dlg.close():dlg.removeAttribute("open"));
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+document.getElementById("prev").addEventListener("click",()=>{const l=openable(),i=l.indexOf(cur);if(i>0){show(l[i-1]);render()}});
+document.getElementById("next").addEventListener("click",()=>{const l=openable(),i=l.indexOf(cur);if(i<l.length-1){show(l[i+1]);render()}});
+window.addEventListener("hashchange",render);
+let seed=7,f="";
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+for(let x=-20;x<1220;x+=34+rnd()*26){const s=.55+rnd()*.5;f+=`<use href="#t" transform="translate(${x.toFixed(0)} ${(70-70*s).toFixed(1)}) scale(${s.toFixed(2)})" fill="${rnd()>.5?"#1d4f37":"#245c42"}"/>`}
+document.getElementById("forest").innerHTML=f;
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+}
+</script>
+</body>
+</html>
