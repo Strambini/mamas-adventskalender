@@ -21,7 +21,7 @@
    PICTURE the door grid itself; doors swing open on a hinge and stay open, today's door glows
    COLOUR berry-red ground, paper/fir/gold/rose doors, gold accent; deep fir band for the golden rules
    TYPE DM Serif Display numbers and titles + Nunito Sans at 18px for easy reading
-   LAYOUT title and progress across the top, grid 6 wide on laptop, 4 at 720px, 3 on phones; rules band below */
+   LAYOUT title and progress across the top, grid 6 wide on laptop, 4 at 720px, 3 on phones; footer band below */
 :root{color-scheme:light;--bg:#7a1426;--bg2:#5f0f1d;--paper:#fbf4ea;--ink:#2a1216;--fir:#1d4f37;--gold:#e6b450;--rose:#f3cdc7;--snow:#fff6ee}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -64,15 +64,6 @@ h1{font:400 clamp(34px,5.4vw,56px)/1.05 "DM Serif Display",Georgia,serif;letter-
 .wiggle{animation:wig .45s}
 @keyframes wig{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 .trees{display:block;width:100%;height:70px;margin-top:clamp(24px,4vw,48px)}
-.rules{background:var(--fir);color:var(--snow)}
-.rules h2{font:400 clamp(30px,4vw,44px)/1.1 "DM Serif Display",Georgia,serif;margin:0 0 6px}
-.rules .lead{margin:0 0 22px;color:#d8eadf;max-width:40em}
-.rl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.rl li{background:#163f2c;border-radius:12px;padding:16px 18px 16px 64px;position:relative;font-weight:600}
-.rl li::before{counter-increment:r;content:counter(r);position:absolute;left:16px;top:12px;width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:400 22px/1 "DM Serif Display",Georgia,serif}
-.rl{counter-reset:r}
-.help{margin:22px 0 0;color:#d8eadf}
-.help a{color:var(--gold)}
 footer{background:var(--fir);color:#bcd6c6;font-size:15px;padding-top:0}
 dialog{border:0;border-radius:16px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100svh - 32px);background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 dialog::backdrop{background:rgba(40,4,12,.72)}
@@ -125,21 +116,6 @@ dialog::backdrop{background:rgba(40,4,12,.72)}
   </svg>
 </main>
 
-<section class="rules band">
-  <div class="wrap">
-    <h2>Die goldenen Regeln für den Kühlschrank</h2>
-    <p class="lead">Die gelten immer, egal wie nett jemand schreibt.</p>
-    <ol class="rl">
-      <li>Ich schicke niemandem Geld, Gutscheinkarten oder Kryptowährung, den ich nicht persönlich kenne. Egal wie traurig die Geschichte ist.</li>
-      <li>Meine Adresse, Kontodaten und Ausweisfotos bleiben bei mir.</li>
-      <li>Vor dem ersten Treffen gibt es einen Videoanruf. Wer sich nie zeigen will, ist raus.</li>
-      <li>Das erste Treffen ist tagsüber und an einem belebten Ort, und jemand weiß Bescheid.</li>
-      <li>Wenn sich etwas komisch anfühlt, darf ich jederzeit gehen, blockieren oder melden.</li>
-      <li>Ich lasse mir Zeit. Wer drängelt, hat es nicht verdient.</li>
-    </ol>
-    <p class="help">Bei Verdacht auf Betrug: Profil beim Anbieter melden und die Polizei einschalten (Notruf 110 oder die Onlinewache deines Bundeslandes). Gute Infos gibt es auf <a href="https://www.polizei-beratung.de">polizei-beratung.de</a>.</p>
-  </div>
-</section>
 <footer class="band">
   <div class="wrap">Mit ganz viel Liebe gemacht. Frohe Adventszeit, Mama!</div>
 </footer>
@@ -167,10 +143,10 @@ const DAYS=[
 {t:"Drei Chancen",x:"<p>Heute wird es ein kleines bisschen aufregend! Wenn du nach rechts wischst, erfährt der andere das erst, wenn er dich auch mag. Dann habt ihr ein „Match“, und ihr könnt euch schreiben.</p><p>Und wenn er nicht nach rechts wischt? Dann merkst du davon gar nichts. Du kannst also nur gewinnen.</p>",a:"Gib drei Kandidaten eine Chance und wische nach rechts."},
 {t:"Post für dich?",x:"<p>Schau doch mal nach: Hast du ein Match? Und hat er dir vielleicht schon geschrieben? Bei Bumble dürfen inzwischen Frauen und Männer die erste Nachricht schicken.</p><p>Wenn eine Nachricht da ist: Antworte ihm! Dafür hast du drei Tage Zeit, also keine Hektik.</p><p>Noch kein Match und keine Nachricht? Das ist ganz normal. Dann hast du heute frei. Genieß den Abend!</p>",a:"Falls du ein Match hast, antworte auf seine Nachricht. Ansonsten: Füße hoch, du hast heute frei."},
 {t:"Du machst den ersten Schritt",x:"<p>Heute schreibst du jemandem zuerst. Ein einfaches „Hallo“ bekommt jeder, und Bumble bittet einen sogar um eine persönlichere Nachricht. Besser ist es, etwas aus seinem Profil aufzugreifen und eine Frage zu stellen, auf die er gern antwortet:</p><p class='ex'>„Ich sehe, du wanderst gern! Was war deine schönste Tour?“</p><p class='ex'>„Ein Hund namens Bruno? Erzähl mal, wer hat bei euch das Sagen?“</p>",a:"Beginne eine Unterhaltung mit einem deiner Matches."},
-{t:"Privat bleibt privat",x:"<p>Jetzt, wo die ersten Gespräche laufen, eine wichtige Regel: Nachname, Adresse, Arbeitsplatz und Telefonnummer verrätst du erst, wenn du jemanden wirklich kennst und ihm vertraust.</p><p>Wer schon nach wenigen Nachrichten weg von Bumble zu WhatsApp will, darf ruhig warten. Ein netter Mann versteht das.</p>",a:"Lies die goldenen Regeln ganz unten auf dieser Seite einmal in Ruhe durch."},
+{t:"Privat bleibt privat",x:"<p>Jetzt, wo die ersten Gespräche laufen, eine wichtige Regel: Nachname, Adresse, Arbeitsplatz und Telefonnummer verrätst du erst, wenn du jemanden wirklich kennst und ihm vertraust.</p><p>Wer schon nach wenigen Nachrichten weg von Bumble zu WhatsApp will, darf ruhig warten. Ein netter Mann versteht das.</p>",a:"Überleg dir, was du erst verrätst, wenn du jemanden schon ein paarmal getroffen hast."},
 {t:"Bezahlen? Nicht nötig",x:"<p>Bumble wird dir ab und zu Bezahl-Extras anbieten, etwa „Premium“ oder einen „Boost“. Das brauchst du nicht. Mit der kostenlosen Version kannst du Profile ansehen, Matches bekommen und schreiben.</p><p>Wenn du doch einmal etwas kaufen möchtest, sprich vorher mit mir. Manche Angebote verlängern sich automatisch.</p>",a:"Schau in den Einstellungen nach, ob du aus Versehen etwas abonniert hast. (Hoffentlich nicht!)"},
 {t:"Das Gespräch am Laufen halten",x:"<p>Ein gutes Gespräch ist wie Pingpong: Antworte auf das, was er schreibt, und stell eine Frage zurück. Erzähl ruhig auch kleine Geschichten von dir.</p><p class='ex'>„Lissabon klingt toll! Ich war noch nie in Portugal. Was sollte man dort unbedingt essen?“</p><p>Und wenn ein Gespräch einschläft, ist das kein Drama. Nicht jeder passt.</p>",a:"Schreib heute in einem deiner Gespräche eine Frage zurück, die mehr als ein Ja oder Nein braucht."},
-{t:"Achtung, Liebesbetrug",x:"<p>Leider gibt es Betrüger, die gezielt Menschen ab 60 anschreiben. Typische Warnzeichen:</p><ul><li>große Liebesschwüre schon nach wenigen Tagen</li><li>angeblich im Ausland: Soldat, Ingenieur auf einer Ölplattform, Arzt bei einer Hilfsorganisation</li><li>will ganz schnell weg von der Plattform, zu WhatsApp oder E-Mail</li><li>ein Videoanruf klappt nie</li><li>plötzlich eine Notlage: Zoll, Krankenhaus, Erbschaft, und dafür braucht er Geld</li></ul><p>Das hat nichts mit Dummheit zu tun. Diese Leute sind Profis.</p>",a:"Schreib die goldenen Regeln (ganz unten auf dieser Seite) ab und häng sie an den Kühlschrank."},
+{t:"Achtung, Liebesbetrug",x:"<p>Leider gibt es Betrüger, die gezielt Menschen ab 60 anschreiben. Typische Warnzeichen:</p><ul><li>große Liebesschwüre schon nach wenigen Tagen</li><li>angeblich im Ausland: Soldat, Ingenieur auf einer Ölplattform, Arzt bei einer Hilfsorganisation</li><li>will ganz schnell weg von der Plattform, zu WhatsApp oder E-Mail</li><li>ein Videoanruf klappt nie</li><li>plötzlich eine Notlage: Zoll, Krankenhaus, Erbschaft, und dafür braucht er Geld</li></ul><p>Das hat nichts mit Dummheit zu tun. Diese Leute sind Profis. Bei Verdacht: das Profil in der App melden und die Polizei einschalten.</p>",a:"Schreib dir einen Satz auf einen Zettel und häng ihn an den Kühlschrank: „Ich schicke niemandem Geld, den ich nicht persönlich kenne.“"},
 {t:"Ist der echt?",x:"<p>Mit der Bildersuche kannst du prüfen, ob ein Profilfoto woanders auftaucht. Auf dem Handy geht das mit Google Lens: Foto antippen und gedrückt halten, dann „Mit Google suchen“.</p><p>Taucht das Bild unter anderem Namen auf, etwa als Model oder Schauspieler: Finger weg und melden.</p>",a:"Probier die Bildersuche einmal mit irgendeinem Foto aus. Gern mit mir am Telefon."},
 {t:"Absagen gehört dazu",x:"<p>Manche antworten nicht oder verschwinden plötzlich. Das nennt man „Ghosting“, und es hat fast nie etwas mit dir zu tun.</p><p>Du darfst auch selbst freundlich absagen:</p><p class='ex'>„Vielen Dank für Ihre nette Nachricht. Ich habe aber das Gefühl, dass wir nicht so gut zusammenpassen. Ich wünsche Ihnen alles Gute!“</p>",a:"Speicher diese Vorlage in den Notizen auf deinem Handy, dann hast du sie immer parat."},
 {t:"Erst telefonieren",x:"<p>Bevor ihr euch trefft, lohnt sich ein Telefonat oder besser noch ein Videoanruf. Man merkt schnell, ob die Chemie stimmt, und man sieht, dass der andere wirklich der ist, der er vorgibt zu sein.</p>",a:"Üb einen Videoanruf mit mir. Dann ist die Technik beim echten Anruf kein Thema mehr."},
